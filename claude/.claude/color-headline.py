@@ -7,6 +7,15 @@ import sys
 COLORS = {"●": "32", "◐": "33", "○": "31"}  # green, yellow, red
 HEADLINE = re.compile(r"^(\s*)([●◐○]) (.*)$")
 CODE_SPAN = re.compile(r"(`[^`]+`)")
+SPACE_OR_PUNCTUATION = re.compile(r"[\s\W]*")
+
+
+def color_after_lead(text, color):
+    """A color code right after a closing ** keeps markdown from closing bold text that ends in punctuation."""
+    lead = SPACE_OR_PUNCTUATION.match(text).group()
+    if lead == text:
+        return text
+    return lead + color + text[len(lead):]
 
 
 def recolor_after_spans(text, color):
@@ -20,7 +29,9 @@ def recolor_after_spans(text, color):
         for position, piece in enumerate(part.split("**")):
             if position:
                 bold_open = not bold_open
-                out.append("**" if bold_open else "**" + color)
+                out.append("**")
+                if not bold_open:
+                    piece = color_after_lead(piece, color)
             out.append(piece)
     return "".join(out)
 
@@ -31,7 +42,9 @@ def paint(line):
         return line
     indent, glyph, rest = match.groups()
     color = f"\x1b[{COLORS[glyph]}m"
-    return f"{indent}{color}{glyph} {recolor_after_spans(rest, color)}\x1b[0m"
+    painted = recolor_after_spans(rest, color)
+    reset = "" if painted.rstrip().endswith("**") else "\x1b[0m"  # the bold span already resets
+    return f"{indent}{color}{glyph} {painted}{reset}"
 
 
 delta = json.load(sys.stdin).get("delta", "")
