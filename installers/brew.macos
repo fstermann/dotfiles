@@ -3,6 +3,9 @@ brew bundle --global -v
 # brew bundle --file ~/.homebrew/Brewfile.personal -v
 
 brew autoupdate start --upgrade --cleanup
+# macOS blocks background cask upgrades without App Management access, leaving apps empty.
+# Grant it in System Settings > Privacy & Security > App Management to brew's Ruby:
+# /opt/homebrew/Library/Homebrew/vendor/portable-ruby/current/bin/ruby (re-grant if a portable-ruby update breaks it)
 
 # To set CotEditor as the default for all kinds of files
 # https://alexpeattie.com/blog/associate-source-code-files-with-editor-in-macos-using-duti/
