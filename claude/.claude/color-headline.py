@@ -43,7 +43,8 @@ def paint(line):
     indent, glyph, rest = match.groups()
     color = f"\x1b[{COLORS[glyph]}m"
     painted = recolor_after_spans(rest, color)
-    reset = "" if painted.rstrip().endswith("**") else "\x1b[0m"  # the bold span already resets
+    # A space keeps a closing ** that follows punctuation from being read as an opening one.
+    reset = " \x1b[0m" if painted.rstrip().endswith("**") else "\x1b[0m"
     return f"{indent}{color}{glyph} {painted}{reset}"
 
 
