@@ -43,9 +43,8 @@ def paint(line):
     indent, glyph, rest = match.groups()
     color = f"\x1b[{COLORS[glyph]}m"
     painted = recolor_after_spans(rest, color)
-    # A space keeps a closing ** that follows punctuation from being read as an opening one.
-    reset = " \x1b[0m" if painted.rstrip().endswith("**") else "\x1b[0m"
-    return f"{indent}{color}{glyph} {painted}{reset}"
+    # The space keeps a closing ** from being read as opening, and a trailing URL from swallowing the reset.
+    return f"{indent}{color}{glyph} {painted} \x1b[0m"
 
 
 delta = json.load(sys.stdin).get("delta", "")
